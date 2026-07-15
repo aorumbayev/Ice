@@ -61,16 +61,6 @@ final class ControlItem {
         statusItem.button?.window
     }
 
-    /// The identifier of the control item's window.
-    var windowID: CGWindowID? {
-        // windowNumber is non-positive until the window server assigns one; on macOS 26
-        // this transient state is reachable on click and CGWindowID(Int) traps on negatives.
-        guard let window, window.windowNumber > 0 else {
-            return nil
-        }
-        return CGWindowID(window.windowNumber)
-    }
-
     /// A Boolean value that indicates whether the control item serves as
     /// a divider between sections.
     var isSectionDivider: Bool {

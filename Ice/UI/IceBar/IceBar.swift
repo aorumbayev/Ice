@@ -67,7 +67,7 @@ final class IceBarPanel: NSPanel {
                         // Only continue if the menu bar is automatically hidden, as Ice
                         // can't currently display its menu bar items.
                         appState.menuBarManager.isMenuBarHiddenBySystemUserDefaults,
-                        let info = window.flatMap({ $0.windowNumber > 0 ? WindowInfo(windowID: CGWindowID($0.windowNumber)) : nil }),
+                        let info = window.flatMap({ CGWindowID(exactly: $0.windowNumber).flatMap(WindowInfo.init(windowID:)) }),
                         // Window being offscreen means the menu bar is currently hidden.
                         // Close the bar, as things will start to look weird if we don't.
                         !info.isOnScreen
@@ -136,10 +136,9 @@ final class IceBarPanel: NSPanel {
                 guard
                     lowerBound <= upperBound,
                     let section = appState.menuBarManager.section(withName: .visible),
-                    let windowID = section.controlItem.windowID,
-                    // Bridging.getWindowFrame is more reliable than ControlItem.windowFrame,
-                    // i.e. if the control item is offscreen.
-                    let itemFrame = Bridging.getWindowFrame(for: windowID)
+                    // Use the window frame directly: on macOS 26 NSWindow.windowNumber can exceed
+                    // CGWindowID's 32-bit range, so deriving a windowID for Bridging.getWindowFrame traps.
+                    let itemFrame = section.controlItem.windowFrame
                 else {
                     return originForRightOfScreen
                 }
