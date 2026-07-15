@@ -63,7 +63,9 @@ final class ControlItem {
 
     /// The identifier of the control item's window.
     var windowID: CGWindowID? {
-        guard let window else {
+        // windowNumber is non-positive until the window server assigns one; on macOS 26
+        // this transient state is reachable on click and CGWindowID(Int) traps on negatives.
+        guard let window, window.windowNumber > 0 else {
             return nil
         }
         return CGWindowID(window.windowNumber)
